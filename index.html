@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Summary Builder | ISU College of Technology</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Merriweather:wght@700&amp;display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+  :root {
+    --orange: #e05c2a;
+    --orange-dark: #c04a1f;
+    --orange-light: #fff4ef;
+    --navy: #1a2340;
+    --navy-mid: #2c3a5c;
+    --gray-100: #f7f8fa;
+    --gray-200: #eef0f4;
+    --gray-300: #d8dce6;
+    --gray-500: #8492a6;
+    --gray-700: #4a5568;
+    --gray-900: #1a202c;
+    --green: #2d8a4e;
+    --green-light: #edf7f1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--gray-100); color: var(--gray-900); line-height: 1.6; min-height: 100vh; }
+
+  header {
+    background: var(--navy);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header-badge { background: var(--orange); color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 4px; }
+  header h1 { font-family: 'Merriweather', serif; font-size: 1.05rem; color: #fff; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── STEP 1 ── */
+  .step1-wrap { max-width: 680px; margin: 40px auto; padding: 0 16px 60px; }
+  .step1-title { font-family: 'Merriweather', serif; font-size: 1.3rem; color: var(--navy); margin-bottom: 6px; }
+  .step1-sub { color: var(--gray-700); font-size: 0.9rem; margin-bottom: 28px; }
+  .upload-card { background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); padding: 24px; margin-bottom: 18px; }
+  .card-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--orange); margin-bottom: 10px; }
+  .upload-zone { border: 2px dashed var(--gray-300); border-radius: 8px; padding: 32px 20px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--gray-100); }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--orange); background: var(--orange-light); }
+  .upload-zone .icon { font-size: 2rem; margin-bottom: 8px; }
+  .upload-zone p { font-size: 0.88rem; color: var(--gray-700); }
+  .upload-zone small { font-size: 0.78rem; color: var(--gray-500); }
+  .upload-success { display: none; background: var(--green-light); border: 1px solid #a8d5b5; border-radius: 8px; padding: 12px 16px; align-items: center; gap: 10px; margin-top: 12px; font-size: 0.87rem; color: var(--gray-700); }
+  .upload-success .check { color: var(--green); font-size: 1.3rem; }
+  textarea { width: 100%; border: 1px solid var(--gray-300); border-radius: 6px; padding: 12px 14px; font-family: 'Inter', sans-serif; font-size: 0.88rem; color: var(--gray-900); resize: vertical; line-height: 1.65; transition: border-color 0.15s; }
+  textarea:focus { outline: none; border-color: var(--orange); }
+  .err { display: none; background: #fff0f0; border: 1px solid #f5c6c6; border-radius: 6px; padding: 10px 14px; font-size: 0.84rem; color: #c0392b; margin-top: 10px; }
+  .btn-primary { background: var(--orange); color: #fff; border: none; border-radius: 6px; padding: 13px 28px; font-family: 'Inter', sans-serif; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: background 0.15s; margin-top: 20px; display: block; width: 100%; }
+  .btn-primary:hover { background: var(--orange-dark); }
+
+  /* ── STEP 2 ── */
+  .step2-wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 60px; display: flex; flex-direction: column; gap: 20px; }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .top-bar-title { font-family: 'Merriweather', serif; font-size: 1.1rem; color: var(--navy); }
+  .top-bar-sub { font-size: 0.82rem; color: var(--gray-500); margin-top: 2px; }
+  .back-link { background: none; border: 1px solid var(--gray-300); border-radius: 6px; color: var(--gray-700); font-size: 0.82rem; cursor: pointer; font-family: 'Inter', sans-serif; padding: 8px 14px; white-space: nowrap; }
+  .back-link:hover { border-color: var(--orange); color: var(--orange); }
+
+  /* Sentence row: blocks on left, textarea on right */
+  .sentence-row {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+
+  .sentence-blocks {
+    background: var(--navy);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sentence-num-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .s-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--orange);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .s-title { color: #fff; font-size: 0.9rem; font-weight: 600; }
+  .s-subtitle { color: rgba(255,255,255,0.5); font-size: 0.75rem; }
+
+  .block-item { }
+  .block-key { font-size: 0.68rem; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 2px; }
+  .block-val { font-size: 0.81rem; color: rgba(255,255,255,0.78); line-height: 1.5; }
+  .block-val.empty { color: rgba(255,255,255,0.3); font-style: italic; }
+
+  .sentence-write {
+    background: #fff;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sentence-write label { font-size: 0.78rem; font-weight: 600; color: var(--gray-500); }
+  .wc { font-size: 0.72rem; color: var(--gray-500); text-align: right; }
+  .wc.good { color: var(--green); }
+
+  /* Preview and bottom */
+  .preview-section { display: flex; flex-direction: column; gap: 14px; }
+
+  .preview-box { background: var(--navy); border-radius: 10px; padding: 22px 24px; }
+  .preview-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); margin-bottom: 10px; }
+  .preview-text { font-size: 0.95rem; color: #fff; line-height: 1.9; min-height: 60px; }
+  .preview-text.placeholder { color: rgba(255,255,255,0.3); font-style: italic; }
+
+  /* JD reference strip */
+  .jd-strip { background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); overflow: hidden; }
+  .jd-strip-head { background: var(--navy-mid); padding: 10px 18px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); }
+  .jd-strip-body { padding: 14px 18px; font-size: 0.82rem; color: var(--gray-700); line-height: 1.7; max-height: 180px; overflow-y: auto; white-space: pre-wrap; }
+
+  .checklist { list-style: none; background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); padding: 16px 18px; }
+  .checklist li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.83rem; color: var(--gray-700); padding: 5px 0; border-bottom: 1px solid var(--gray-200); }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist input[type=checkbox] { margin-top: 2px; accent-color: var(--orange); cursor: pointer; }
+
+  .bottom-bar { display: flex; align-items: center; justify-content: space-between; }
+  .total-wc { font-size: 0.82rem; color: var(--gray-500); }
+  .total-wc.good { color: var(--green); font-weight: 600; }
+  .total-wc.over { color: #c0392b; font-weight: 600; }
+  .copy-btn { background: var(--orange); color: #fff; border: none; border-radius: 6px; padding: 11px 24px; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .copy-btn:hover { background: var(--orange-dark); }
+
+  #fileInput { display: none; }
+
+  .formula-box {
+    background: var(--orange-light);
+    border-left: 3px solid var(--orange);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 13px;
+    font-size: 0.8rem;
+    color: var(--gray-700);
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+  .formula-box strong { color: var(--navy); display: block; margin-bottom: 3px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .formula-fill { color: var(--orange-dark); font-weight: 600; }
+
+  .jd-keywords {
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    display: none;
+  }
+  .jd-keywords-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gray-500); margin-bottom: 6px; }
+  .kw-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .kw-chip {
+    background: var(--gray-100);
+    border: 1px solid var(--gray-200);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    color: var(--gray-700);
+    cursor: default;
+  }
+
+  @media (max-width: 700px) {
+    .sentence-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">TGE 1158 / 1159</div>
+  <h1>Professional Summary Builder</h1>
+</header>
+
+<!-- STEP 1 -->
+<div class="screen active" id="screen1">
+  <div class="step1-wrap">
+    <h2 class="step1-title">Let's write your professional summary.</h2>
+    <p class="step1-sub">Upload your resume and paste your job posting. Your building blocks will line up next to each sentence so everything you need is right there when you write.</p>
+
+    <div class="upload-card">
+      <div class="card-label">Your Resume</div>
+      <div class="upload-zone" id="uploadZone"
+           onclick="document.getElementById('fileInput').click()"
+           ondragover="doDragOver(event)" ondragleave="doDragLeave(event)" ondrop="doDrop(event)">
+        <div class="icon">📝</div>
+        <p><strong>Click to upload</strong> or drag and drop</p>
+        <small>Your resume .docx file from the Resume Builder tool</small>
+      </div>
+      <input type="file" id="fileInput" accept=".docx" onchange="handleFile(this.files[0])">
+      <div class="upload-success" id="uploadSuccess">
+        <span class="check">✓</span>
+        <span id="uploadName">Resume loaded</span>
+      </div>
+      <div class="err" id="errFile"></div>
+    </div>
+
+    <div class="upload-card">
+      <div class="card-label">Job Description</div>
+      <textarea id="jdInput" rows="8" placeholder="Paste the full job posting here. Include the responsibilities, qualifications, and any keywords the employer uses."></textarea>
+      <div class="err" id="errJD"></div>
+    </div>
+
+    <button class="btn-primary" onclick="goToWriter()">Open the Summary Writer →</button>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="screen" id="screen2">
+  <div class="step2-wrap">
+
+    <div class="top-bar">
+      <div>
+        <div class="top-bar-title">Write Your Professional Summary</div>
+        <div class="top-bar-sub">Your building blocks are lined up next to each sentence. Use the job posting at the bottom for the employer's language.</div>
+      </div>
+      <button class="back-link" onclick="goBack()">← Start over</button>
+    </div>
+
+    <!-- Sentence 1 -->
+    <div class="sentence-row">
+      <div class="sentence-blocks" id="blocks1">
+        <div class="sentence-num-label">
+          <div class="s-num">1</div>
+          <div>
+            <div class="s-title">Who You Are</div>
+            <div class="s-subtitle">Program, degree status, top skills</div>
+          </div>
+        </div>
+      </div>
+      <div class="sentence-write">
+        <div class="formula-box" id="formula1"></div>
+        <div class="jd-keywords" id="jdkw1"></div>
+        <label>Write sentence 1</label>
+        <textarea id="s1" rows="4" placeholder="" oninput="updatePreview()"></textarea>
+        <div class="wc" id="wc1">0 words</div>
+      </div>
+    </div>
+
+    <!-- Sentence 2 -->
+    <div class="sentence-row">
+      <div class="sentence-blocks" id="blocks2">
+        <div class="sentence-num-label">
+          <div class="s-num">2</div>
+          <div>
+            <div class="s-title">Your Proof</div>
+            <div class="s-subtitle">Specific accomplishment with a result</div>
+          </div>
+        </div>
+      </div>
+      <div class="sentence-write">
+        <div class="formula-box" id="formula2"></div>
+        <div class="jd-keywords" id="jdkw2"></div>
+        <label>Write sentence 2</label>
+        <textarea id="s2" rows="4" placeholder="" oninput="updatePreview()"></textarea>
+        <div class="wc" id="wc2">0 words</div>
+      </div>
+    </div>
+
+    <!-- Sentence 3 -->
+    <div class="sentence-row">
+      <div class="sentence-blocks" id="blocks3">
+        <div class="sentence-num-label">
+          <div class="s-num">3</div>
+          <div>
+            <div class="s-title">Why This Employer</div>
+            <div class="s-subtitle">Your differentiator connected to what they need</div>
+          </div>
+        </div>
+      </div>
+      <div class="sentence-write">
+        <div class="formula-box" id="formula3"></div>
+        <div class="jd-keywords" id="jdkw3"></div>
+        <label>Write sentence 3</label>
+        <textarea id="s3" rows="4" placeholder="" oninput="updatePreview()"></textarea>
+        <div class="wc" id="wc3">0 words</div>
+      </div>
+    </div>
+
+    <!-- JD reference -->
+    <div class="jd-strip">
+      <div class="jd-strip-head">Job Posting Reference</div>
+      <div class="jd-strip-body" id="jdRef"></div>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview-section">
+      <div class="preview-box">
+        <div class="preview-label">Your Summary</div>
+        <div class="preview-text placeholder" id="preview">Your summary will appear here as you write above.</div>
+      </div>
+
+      <ul class="checklist">
+        <li><input type="checkbox"> 3 sentences, 50 to 100 words total.</li>
+        <li><input type="checkbox"> Sentence 1 includes my program and top skills.</li>
+        <li><input type="checkbox"> Sentence 2 has a specific accomplishment with a result.</li>
+        <li><input type="checkbox"> Sentence 3 connects me to this specific employer or role.</li>
+        <li><input type="checkbox"> I used keywords from the job posting.</li>
+        <li><input type="checkbox"> I did not use generic filler phrases. <span id="bannedWarning" style="display:none; color:#c0392b; font-weight:600;">Remove: <span id="bannedFound"></span></span></li>
+      </ul>
+
+      <div class="bottom-bar">
+        <span class="total-wc" id="totalWC">0 words</span>
+        <button class="copy-btn" onclick="copySummary()">📋 Copy Summary</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let blocks = { program:'', status:'', target:'', techSkills:'', softSkills:'', certs:'', accomplishment:'', differentiator:'' };
+
+function doDragOver(e) { e.preventDefault(); document.getElementById('uploadZone').classList.add('drag'); }
+function doDragLeave() { document.getElementById('uploadZone').classList.remove('drag'); }
+function doDrop(e) { e.preventDefault(); doDragLeave(); handleFile(e.dataTransfer.files[0]); }
+
+function handleFile(file) {
+  if (!file) return;
+  const err = document.getElementById('errFile');
+  if (!file.name.endsWith('.docx')) {
+    err.style.display = 'block';
+    err.textContent = 'Please upload a .docx file from the Resume Builder tool.';
+    return;
+  }
+  err.style.display = 'none';
+  document.getElementById('uploadZone').querySelector('p').innerHTML = '<strong>Reading your resume...</strong>';
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    mammoth.extractRawText({ arrayBuffer: e.target.result })
+      .then(function(result) { parseResume(result.value, file.name); })
+      .catch(function() {
+        err.style.display = 'block';
+        err.textContent = 'Could not read that file. Make sure it is a .docx from the Resume Builder tool.';
+        document.getElementById('uploadZone').querySelector('p').innerHTML = '<strong>Click to upload</strong> or drag and drop';
+      });
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function parseResume(text, fileName) {
+  let idx = text.indexOf('PROFESSIONAL SUMMARY');
+  if (idx === -1) {
+    const err = document.getElementById('errFile');
+    err.style.display = 'block';
+    err.textContent = 'Could not find the Professional Summary section in this file.';
+    document.getElementById('uploadZone').querySelector('p').innerHTML = '<strong>Click to upload</strong> or drag and drop';
+    return;
+  }
+  const nextSec = text.indexOf('\nEDUCATION', idx);
+  const scope = nextSec !== -1 ? text.substring(idx, nextSec) : text.substring(idx);
+
+  function get(label) {
+    const lines = scope.split('\n');
+    for (const line of lines) {
+      const ci = line.indexOf(':');
+      if (ci === -1) continue;
+      const raw = line.substring(0, ci).trim();
+      const clean = raw.replace(/^[-\u2022\u2013\u2014\s]+/, '').replace(/^\d+\.\s*/, '').trim();
+      if (clean.toLowerCase() === label.toLowerCase()) return line.substring(ci + 1).trim();
+    }
+    return '';
+  }
+
+  blocks.program = get('Program and Degree');
+  blocks.status = get('Current Status');
+  blocks.target = get('Target Role or Industry');
+  blocks.techSkills = get('Top Technical Skills');
+  blocks.softSkills = get('Top Soft Skills');
+  blocks.certs = get('Certifications');
+  blocks.accomplishment = get('Specific Accomplishment');
+  blocks.differentiator = get('What Makes You Different');
+
+  document.getElementById('uploadSuccess').style.display = 'flex';
+  document.getElementById('uploadName').textContent = fileName + ' loaded';
+  document.getElementById('uploadZone').style.display = 'none';
+}
+
+function blockHTML(label, val) {
+  const empty = !val || val === 'Not provided' || val === 'None listed';
+  return `<div class="block-item">
+    <div class="block-key">${label}</div>
+    <div class="block-val${empty ? ' empty' : ''}">${empty ? 'Not provided' : val}</div>
+  </div>`;
+}
+
+function goToWriter() {
+  const jd = document.getElementById('jdInput').value.trim();
+  const errJD = document.getElementById('errJD');
+  const errFile = document.getElementById('errFile');
+  let ok = true;
+
+  if (!blocks.program && !blocks.accomplishment) {
+    errFile.style.display = 'block';
+    errFile.textContent = 'Please upload your resume .docx file first.';
+    ok = false;
+  }
+  if (!jd || jd.length < 50) {
+    errJD.style.display = 'block';
+    errJD.textContent = 'Please paste your job description before continuing.';
+    ok = false;
+  }
+  if (!ok) return;
+
+  // Populate blocks aligned to each sentence
+  document.getElementById('blocks1').innerHTML =
+    `<div class="sentence-num-label"><div class="s-num">1</div><div><div class="s-title">Who You Are</div><div class="s-subtitle">Program, degree status, top skills</div></div></div>` +
+    blockHTML('Program and Degree', blocks.program) +
+    blockHTML('Current Status', blocks.status) +
+    blockHTML('Top Technical Skills', blocks.techSkills) +
+    blockHTML('Target Role or Industry', blocks.target);
+
+  document.getElementById('blocks2').innerHTML =
+    `<div class="sentence-num-label"><div class="s-num">2</div><div><div class="s-title">Your Proof</div><div class="s-subtitle">Specific accomplishment with a result</div></div></div>` +
+    blockHTML('Specific Accomplishment', blocks.accomplishment) +
+    blockHTML('Certifications', blocks.certs);
+
+  document.getElementById('blocks3').innerHTML =
+    `<div class="sentence-num-label"><div class="s-num">3</div><div><div class="s-title">Why This Employer</div><div class="s-subtitle">Your differentiator connected to what they need</div></div></div>` +
+    blockHTML('What Makes You Different', blocks.differentiator) +
+    blockHTML('Top Soft Skills', blocks.softSkills);
+
+  document.getElementById('jdRef').textContent = jd;
+
+  // Build formulas with student's actual data pre-filled
+  const prog = blocks.program || '[your program and degree]';
+  const stat = blocks.status || '[your current status]';
+  const tech = blocks.techSkills ? blocks.techSkills.split(',').slice(0,3).map(s => s.trim()).join(', ') : '[your top skills]';
+  const accom = blocks.accomplishment || '[your specific accomplishment]';
+  const certs = (blocks.certs && blocks.certs !== 'None listed') ? blocks.certs.split(',')[0].trim() : null;
+  const diff = blocks.differentiator || '[what makes you different]';
+  const soft = blocks.softSkills || '[your soft skills]';
+
+  document.getElementById('formula1').innerHTML =
+    '<strong>Formula</strong>' +
+    '<span class="formula-fill">[' + stat + ']</span> in ' +
+    '<span class="formula-fill">[' + prog + ']</span>' +
+    ' at Idaho State University with hands-on experience in ' +
+    '<span class="formula-fill">[' + tech + ']</span>.';
+
+  document.getElementById('formula2').innerHTML =
+    '<strong>Formula</strong>' +
+    '<span class="formula-fill">[Action verb]</span> ' +
+    '<span class="formula-fill">[' + accom + ']</span>' +
+    (certs ? ' This work is supported by my <span class="formula-fill">' + certs + '</span> certification.' : '');
+
+  document.getElementById('formula3').innerHTML =
+    '<strong>Formula</strong>' +
+    '<span class="formula-fill">[' + diff + ']</span> ' +
+    'This background positions me to bring <span class="formula-fill">[' + soft + ']</span> ' +
+    'to a team focused on <span class="formula-fill">[employer name and what they need]</span>.';
+
+  // Set dynamic placeholders based on student's actual data
+  const p1skills = blocks.techSkills ? blocks.techSkills.split(',').slice(0,3).map(s => s.trim()).join(', ') : 'your top technical skills';
+
+  // Use status as-is (preserve original capitalization), fall back to default
+  const p1stat = blocks.status ? blocks.status.trim() : 'Currently completing my degree';
+
+  // Strip school name from program string to avoid redundancy since we always append ISU
+  let p1prog = blocks.program || 'your program';
+  p1prog = p1prog.replace(/,?\s*at Idaho State University.*$/i, '').replace(/,?\s*Idaho State University.*$/i, '').replace(/,\s*$/, '').trim();
+
+  document.getElementById('s1').placeholder =
+    'e.g., ' + cap(p1stat) + ' in ' + p1prog + ' at Idaho State University with hands-on experience in ' + p1skills + '.';
+
+  // Sentence 2 — wrap accomplishment in a proper sentence structure
+  let p2text = '';
+  if (blocks.accomplishment && blocks.accomplishment !== 'Not provided') {
+    const accom = blocks.accomplishment.trim();
+    const startsWithVerb = /^(developed|built|designed|completed|led|managed|created|conducted|analyzed|implemented|configured|performed|produced|delivered)/i.test(accom);
+    p2text = startsWithVerb ? cap(accom) : 'Completed ' + accom.charAt(0).toLowerCase() + accom.slice(1);
+    if (!p2text.endsWith('.')) p2text += '.';
+  } else {
+    p2text = 'Completed [specific project or task] using [tools or methods], resulting in [outcome or measurable result].';
+  }
+  document.getElementById('s2').placeholder = 'e.g., ' + p2text;
+
+  // Sentence 3 — connect differentiator to employer and role naturally
+  let p3text = '';
+  // Keep soft skill lowercase since it appears mid-sentence
+  const p3soft = blocks.softSkills ? blocks.softSkills.split(',')[0].trim().toLowerCase() : 'strong communication skills';
+  const p3target = blocks.target && blocks.target !== 'Not provided' ? blocks.target.trim() : 'this role';
+  if (blocks.differentiator && blocks.differentiator !== 'Not provided') {
+    let diff = blocks.differentiator.trim();
+    // Ensure the differentiator ends with a period before appending the next sentence
+    if (!diff.endsWith('.') && !diff.endsWith('!') && !diff.endsWith('?')) diff += '.';
+    p3text = diff + ' This background positions me to bring ' + p3soft + ' and focused technical ability to a team in ' + p3target + '.';
+  } else {
+    p3text = 'As [what makes you different], I bring [soft skill] and [another quality] to a team focused on [target role or industry].';
+  }
+  document.getElementById('s3').placeholder = 'e.g., ' + p3text;
+
+  // Extract relevant JD keywords into the right sentence rows
+  extractJDKeywords(jd);
+
+  document.getElementById('screen1').classList.remove('active');
+  document.getElementById('screen2').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function cap(str) {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function truncate(str, n) {
+  return str && str.length > n ? str.substring(0, n) + '...' : str || '';
+}
+
+function extractJDKeywords(jd) {
+  const text = jd.toLowerCase();
+
+  // Keyword patterns by sentence category
+  const qualificationWords = [
+    'required','preferred','experience','degree','certification','license','proficiency',
+    'knowledge of','familiarity with','understanding of','ability to','skill in',
+    'years of experience','qualified'
+  ];
+  const responsibilityWords = [
+    'responsible for','duties include','will be required','must be able',
+    'maintain','perform','execute','complete','deliver','manage','support',
+    'develop','coordinate','ensure','monitor','report'
+  ];
+  const cultureWords = [
+    'mission','values','team','culture','environment','committed to','dedicated to',
+    'innovation','safety','excellence','integrity','diversity','community','growth'
+  ];
+
+  // Split JD into sentences/phrases for matching
+  const sentences = jd.split(/[.!?\r\n]+/).map(s => s.trim()).filter(s => s.length > 10);
+
+  const kw1 = [], kw2 = [], kw3 = [];
+
+  sentences.forEach(function(sentence) {
+    const lower = sentence.toLowerCase();
+    const isQual = qualificationWords.some(w => lower.includes(w));
+    const isResp = responsibilityWords.some(w => lower.includes(w));
+    const isCulture = cultureWords.some(w => lower.includes(w));
+
+    const chip = sentence.trim();
+
+    if (isQual && kw1.length < 4) kw1.push(chip);
+    else if (isResp && kw2.length < 4) kw2.push(chip);
+    else if (isCulture && kw3.length < 4) kw3.push(chip);
+  });
+
+  function renderKW(containerId, chips, label) {
+    if (!chips.length) return;
+    const box = document.getElementById(containerId);
+    box.style.display = 'block';
+    box.innerHTML = '<div class="jd-keywords-label">' + label + '</div><div class="kw-chips">' +
+      chips.map(c => '<span class="kw-chip">' + c + '</span>').join('') +
+      '</div>';
+  }
+
+  renderKW('jdkw1', kw1, 'From the job posting — use these as reference for sentence 1');
+  renderKW('jdkw2', kw2, 'From the job posting — use these as reference for sentence 2');
+  renderKW('jdkw3', kw3, 'From the job posting — use these as reference for sentence 3');
+}
+
+function goBack() {
+  document.getElementById('screen2').classList.remove('active');
+  document.getElementById('screen1').classList.add('active');
+}
+
+function wc(text) { return text.trim() ? text.trim().split(/\s+/).length : 0; }
+
+function updatePreview() {
+  const s1 = document.getElementById('s1').value.trim();
+  const s2 = document.getElementById('s2').value.trim();
+  const s3 = document.getElementById('s3').value.trim();
+
+  ['s1','s2','s3'].forEach(function(id, i) {
+    const words = wc(document.getElementById(id).value);
+    document.getElementById('wc' + (i+1)).textContent = words + ' words';
+  });
+
+  const parts = [s1, s2, s3].filter(s => s);
+  const preview = document.getElementById('preview');
+  if (parts.length === 0) {
+    preview.textContent = 'Your summary will appear here as you write above.';
+    preview.className = 'preview-text placeholder';
+  } else {
+    preview.textContent = parts.join(' ');
+    preview.className = 'preview-text';
+  }
+
+  const total = wc([s1, s2, s3].join(' '));
+  const twc = document.getElementById('totalWC');
+  twc.textContent = total + ' words';
+  twc.className = 'total-wc' + (total >= 50 && total <= 100 ? ' good' : total > 100 ? ' over' : '');
+
+  // Check for banned phrases
+  const banned = [
+    'hardworking', 'hard working', 'hard-working',
+    'team player', 'team-player',
+    'passionate', 'passion for',
+    'go-getter', 'go getter',
+    'results-driven', 'results driven',
+    'detail-oriented', 'detail oriented',
+    'proven track record',
+    'self-starter', 'self starter',
+    'think outside the box',
+    'synergy', 'leverage',
+    'guru', 'ninja', 'rockstar', 'wizard',
+    'dynamic', 'motivated individual',
+    'people person', 'strong work ethic',
+    'fast learner', 'quick learner'
+  ];
+  const fullText = [s1, s2, s3].join(' ').toLowerCase();
+  const found = banned.filter(w => fullText.includes(w));
+  const warn = document.getElementById('bannedWarning');
+  const foundEl = document.getElementById('bannedFound');
+  if (found.length) {
+    warn.style.display = 'inline';
+    foundEl.textContent = found.join(', ');
+  } else {
+    warn.style.display = 'none';
+  }
+}
+
+function copySummary() {
+  const parts = ['s1','s2','s3'].map(id => document.getElementById(id).value.trim()).filter(s => s);
+  if (!parts.length) { alert('Write your sentences first.'); return; }
+  navigator.clipboard.writeText(parts.join(' ')).then(function() {
+    const btn = event.target.closest('button');
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✓ Copied!';
+    setTimeout(function() { btn.innerHTML = orig; }, 2000);
+  }).catch(function() { prompt('Copy your summary:', parts.join(' ')); });
+}
+</script>
+</body>
+</html>
